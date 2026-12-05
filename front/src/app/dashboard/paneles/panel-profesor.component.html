@@ -1,0 +1,61 @@
+@if (cargando()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else {
+  <div class="grid-estadisticas">
+    <app-tarjeta-estadistica icono="menu_book" [valor]="misCursos().length" etiqueta="Cursos a cargo" color="azul" />
+    <app-tarjeta-estadistica icono="play_circle" [valor]="enDictado()" etiqueta="En dictado" color="verde" />
+    <app-tarjeta-estadistica icono="groups" [valor]="totalEstudiantes()" etiqueta="Estudiantes" color="morado" />
+    <app-tarjeta-estadistica
+      icono="pending_actions"
+      [valor]="notasPendientes()"
+      etiqueta="Notas pendientes"
+      color="naranja"
+      [detalle]="notasPendientes() ? 'Estudiantes sin promedio' : '¡Todo al día!'"
+    />
+  </div>
+
+  <section>
+    <div class="titulo-tarjeta">
+      <h2>Mis cursos</h2>
+      <a mat-button routerLink="/cursos">Ver en tabla</a>
+    </div>
+
+    <div class="grid-tarjetas">
+      @for (item of misCursos(); track item.curso.id) {
+        <mat-card class="tarjeta-curso tarjeta-interactiva" [appProximoInicio]="item.curso.fechaInicio">
+          <div class="cabecera-curso">
+            <div>
+              <span class="chip-codigo">{{ item.curso.codigo }} · {{ item.curso.cicloEtiqueta }}</span>
+              <h3>{{ item.curso.nombre }}</h3>
+            </div>
+            <span class="chip-estado" [class]="item.curso.estado | estadoCurso: 'clase'">{{ item.curso.estado | estadoCurso }}</span>
+          </div>
+          <mat-card-content>
+            <div class="meta">
+              <span><mat-icon>event</mat-icon>{{ item.curso.fechaInicio | date: 'dd MMM' }} – {{ item.curso.fechaFin | date: 'dd MMM yyyy' }}</span>
+              <span><mat-icon>view_module</mat-icon>{{ item.curso.seccionNombre }} {{ item.curso.periodo }}</span>
+              <span><mat-icon>groups</mat-icon>{{ item.alumnos }} estudiantes</span>
+            </div>
+            <div class="avance">
+              <div class="etiquetas">
+                <span>Avance de calificación</span>
+                <strong>{{ item.calificados }}/{{ item.alumnos }}</strong>
+              </div>
+              <div class="barra" [class.verde]="porcentaje(item) === 100"><span [style.width.%]="porcentaje(item)"></span></div>
+            </div>
+          </mat-card-content>
+          <mat-card-actions>
+            <a mat-flat-button [routerLink]="['/cursos', item.curso.id, 'notas']">
+              <mat-icon>grading</mat-icon> Registrar notas
+            </a>
+            <a mat-button [routerLink]="['/cursos', item.curso.id]">Ver curso</a>
+          </mat-card-actions>
+        </mat-card>
+      } @empty {
+        <mat-card>
+          <app-estado-vacio icono="co_present" titulo="Aún no tiene cursos asignados" mensaje="Cuando el administrador le asigne un curso aparecerá aquí." />
+        </mat-card>
+      }
+    </div>
+  </section>
+}

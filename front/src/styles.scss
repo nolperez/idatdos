@@ -1,0 +1,840 @@
+@use '@angular/material' as mat;
+
+// ---- Tema de Angular Material (Material 3) ----
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$orange-palette,
+        theme-type: light,
+      ),
+      typography: (
+        brand-family: 'Poppins, sans-serif',
+        plain-family: 'Inter, sans-serif',
+      ),
+      density: 0,
+    )
+  );
+
+  // Ajustes de componentes con la API oficial de overrides
+  @include mat.card-overrides(
+    (
+      elevated-container-color: #ffffff,
+      elevated-container-shape: 16px,
+      elevated-container-elevation: 0 1px 3px rgba(16, 24, 40, 0.06),
+    )
+  );
+  @include mat.table-overrides(
+    (
+      header-headline-weight: 600,
+      header-container-height: 48px,
+      row-item-container-height: 60px,
+      row-item-outline-color: #eef1f6,
+      background-color: #ffffff,
+    )
+  );
+  @include mat.paginator-overrides((container-background-color: transparent));
+  @include mat.form-field-overrides((outlined-container-shape: 10px));
+  @include mat.dialog-overrides((container-shape: 20px));
+}
+
+// ---- Variables de la aplicación ----
+:root {
+  --app-fondo: #f4f6fb;
+  --app-borde: #e6e9f2;
+  --app-texto-suave: #5f6b7d;
+  --app-sombra: 0 1px 3px rgba(16, 24, 40, 0.06);
+  --app-sombra-hover: 0 8px 24px rgba(16, 24, 40, 0.1);
+  --app-degradado: linear-gradient(135deg, #0b57d0 0%, #3a7bd5 55%, #00a3e0 100%);
+
+  --color-proximo: #b26a00;
+  --fondo-proximo: #fff4e0;
+  --color-activo: #1b7f3b;
+  --fondo-activo: #e3f5e9;
+  --color-finalizado: #5f6368;
+  --fondo-finalizado: #eceff1;
+  --color-error: #b3261e;
+  --fondo-error: #fde7e9;
+
+  --azul: #0b57d0;
+  --fondo-azul: #e8f0fe;
+  --verde: #1b7f3b;
+  --fondo-verde: #e3f5e9;
+  --naranja: #c25e00;
+  --fondo-naranja: #fff1e3;
+  --morado: #6b3fb8;
+  --fondo-morado: #f1ebfb;
+}
+
+body {
+  color-scheme: light;
+  margin: 0;
+  height: 100%;
+  background: var(--app-fondo);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+h1,
+h2,
+h3 {
+  font-family: Poppins, sans-serif;
+  margin: 0;
+  color: #1b2430;
+}
+
+h1 {
+  font-size: 26px;
+  font-weight: 600;
+}
+
+h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+a {
+  color: var(--mat-sys-primary);
+}
+
+// ---- Estructura de página ----
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.encabezado-pagina {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+
+  .subtitulo {
+    margin: 6px 0 0;
+    color: var(--app-texto-suave);
+  }
+
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+.volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+  color: var(--app-texto-suave);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--mat-sys-primary);
+  }
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.encabezado,
+.subtitulo {
+  // compatibilidad con vistas simples
+  color: inherit;
+}
+
+.grid-estadisticas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 16px;
+}
+
+.grid-dos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.grid-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px;
+}
+
+.mat-mdc-card {
+  border: 1px solid var(--app-borde);
+}
+
+.tarjeta-interactiva {
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    box-shadow: var(--app-sombra-hover);
+    transform: translateY(-2px);
+  }
+}
+
+.titulo-tarjeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.texto-suave,
+.secundario {
+  color: var(--app-texto-suave);
+}
+
+// ---- Avisos ----
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+
+  mat-icon {
+    flex-shrink: 0;
+  }
+
+  button {
+    margin-left: auto;
+  }
+}
+
+.aviso-error {
+  background: var(--fondo-error);
+  color: var(--color-error);
+}
+
+.aviso-info {
+  background: var(--fondo-azul);
+  color: var(--azul);
+}
+
+.aviso-alerta {
+  background: var(--fondo-naranja);
+  color: var(--naranja);
+}
+
+// ---- Chips de estado, rol y condición ----
+.chip-estado,
+.chip-rol {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  mat-icon {
+    font-size: 15px;
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.estado-proximo { color: var(--color-proximo); }
+.estado-activo { color: var(--color-activo); }
+.estado-finalizado { color: var(--color-finalizado); }
+.chip-estado.estado-proximo { background: var(--fondo-proximo); }
+.chip-estado.estado-activo { background: var(--fondo-activo); }
+.chip-estado.estado-finalizado { background: var(--fondo-finalizado); }
+
+.rol-admin { background: var(--fondo-morado); color: var(--morado); }
+.rol-profesor { background: var(--fondo-azul); color: var(--azul); }
+.rol-estudiante { background: var(--fondo-naranja); color: var(--naranja); }
+
+.condicion-aprobado { background: var(--fondo-activo); color: var(--color-activo); }
+.condicion-desaprobado { background: var(--fondo-error); color: var(--color-error); }
+.condicion-pendiente { background: var(--fondo-finalizado); color: var(--color-finalizado); }
+
+.chip-codigo {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--fondo-azul);
+  color: var(--azul);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.punto-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  &::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-finalizado);
+  }
+
+  &.activo::before {
+    background: var(--color-activo);
+  }
+}
+
+// Resaltado que aplica la directiva appProximoInicio
+.proximo-inicio {
+  background: var(--fondo-proximo) !important;
+  box-shadow: inset 4px 0 0 var(--color-proximo);
+}
+
+// En tarjetas el resaltado es un borde superior para no teñir todo el contenido
+.mat-mdc-card.proximo-inicio {
+  background: #fff !important;
+  border-top: 4px solid var(--color-proximo);
+  box-shadow: var(--app-sombra);
+}
+
+// ---- Barras de progreso simples ----
+.barra {
+  height: 8px;
+  border-radius: 999px;
+  background: #e9edf5;
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--mat-sys-primary);
+    transition: width 0.4s ease;
+  }
+
+  &.llena span {
+    background: var(--color-error);
+  }
+
+  &.verde span {
+    background: var(--color-activo);
+  }
+
+  &.tono-activo span { background: var(--color-activo); }
+  &.tono-proximo span { background: var(--color-proximo); }
+  &.tono-finalizado span { background: var(--color-finalizado); }
+  &.tono-admin span { background: var(--morado); }
+  &.tono-profesor span { background: var(--azul); }
+  &.tono-estudiante span { background: var(--naranja); }
+}
+
+.cupos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 110px;
+  font-size: 12px;
+  color: var(--app-texto-suave);
+}
+
+// ---- Tablas ----
+.barra-herramientas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.filtro {
+  width: 100%;
+  max-width: 340px;
+
+  .mat-mdc-form-field-subscript-wrapper {
+    display: none;
+  }
+}
+
+.tabla-contenedor {
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+  }
+
+  th.mat-mdc-header-cell {
+    color: var(--app-texto-suave);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+}
+
+tr.fila-clicable {
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: #f7f9fd;
+  }
+}
+
+.celda-principal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  .textos {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+  }
+
+  strong {
+    font-weight: 600;
+    color: #1b2430;
+  }
+
+  small {
+    color: var(--app-texto-suave);
+  }
+}
+
+.col-acciones {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.sin-datos {
+  padding: 16px;
+  text-align: center;
+}
+
+// ---- Formularios ----
+.formulario-card,
+.detalle {
+  max-width: 860px;
+}
+
+.seccion-formulario {
+  padding: 4px 0 8px;
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    color: var(--mat-sys-primary);
+
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
+
+.formulario {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  align-items: start;
+  gap: 18px 16px;
+  padding-top: 8px;
+}
+
+.ancho-completo {
+  grid-column: 1 / -1;
+}
+
+.toggle {
+  align-self: center;
+  margin-bottom: 20px;
+}
+
+.error-formulario {
+  margin: -8px 0 8px;
+  color: var(--mat-sys-error);
+}
+
+.nota-formulario {
+  margin: 4px 0 12px;
+  font-size: 13px;
+  color: var(--app-texto-suave);
+}
+
+.acciones-formulario {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--app-borde);
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 24px;
+
+  dt { font-weight: 500; }
+  dd { margin: 0; }
+}
+
+// ---- Notas ----
+.input-nota {
+  width: 72px;
+  padding: 8px 10px;
+  border: 1px solid #cfd6e4;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  background: #fff;
+  color: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:focus {
+    outline: none;
+    border-color: var(--mat-sys-primary);
+    box-shadow: 0 0 0 3px rgba(11, 87, 208, 0.15);
+  }
+
+  &.invalida {
+    border-color: var(--mat-sys-error);
+    background: var(--fondo-error);
+  }
+
+  &.modificada:not(.invalida) {
+    border-color: var(--naranja);
+    background: var(--fondo-naranja);
+  }
+}
+
+.nota-grande {
+  font-family: Poppins, sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: #1b2430;
+
+  &.aprobado { color: var(--color-activo); }
+  &.desaprobado { color: var(--color-error); }
+}
+
+.bloque {
+  margin-bottom: 0;
+}
+
+.fila-matricula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+
+  .campo-estudiante {
+    flex: 1;
+    min-width: 260px;
+
+    .mat-mdc-form-field-subscript-wrapper {
+      display: none;
+    }
+  }
+}
+
+// ---- Páginas informativas ----
+.pagina-mensaje {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 70vh;
+  padding: 16px;
+  text-align: center;
+
+  p {
+    max-width: 440px;
+    color: var(--app-texto-suave);
+  }
+}
+
+.icono-circulo {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: var(--fondo-azul);
+  color: var(--azul);
+
+  mat-icon {
+    font-size: 56px;
+    width: 56px;
+    height: 56px;
+  }
+
+  &.peligro {
+    background: var(--fondo-error);
+    color: var(--color-error);
+  }
+}
+
+.icono-grande {
+  font-size: 72px;
+  width: 72px;
+  height: 72px;
+}
+
+// ---- Snackbars ----
+.snack-exito {
+  --mat-snack-bar-container-color: #1b7f3b;
+  --mat-snack-bar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: #fff;
+}
+
+.snack-error {
+  --mat-snack-bar-container-color: #b3261e;
+  --mat-snack-bar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: #fff;
+}
+
+@media (max-width: 600px) {
+  h1 {
+    font-size: 22px;
+  }
+
+  .grid-estadisticas {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .encabezado-pagina .acciones {
+    width: 100%;
+
+    > * {
+      flex: 1;
+    }
+  }
+}
+
+// ---- Detalle de curso y usuario ----
+.detalle-curso,
+.perfil-usuario {
+  max-width: 960px;
+  overflow: hidden;
+}
+
+.portada {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px;
+  background: var(--app-degradado);
+  color: #fff;
+
+  h1 {
+    margin-top: 10px;
+    color: #fff;
+  }
+
+  p {
+    max-width: 620px;
+    margin: 8px 0 0;
+    opacity: 0.9;
+  }
+
+  .chip-estado {
+    background: #fff;
+  }
+}
+
+.chip-codigo.claro {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.mosaicos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.mosaico {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--app-borde);
+  border-radius: 14px;
+  background: #fafbfe;
+
+  > mat-icon {
+    padding: 8px;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--fondo-azul);
+    color: var(--azul);
+    box-sizing: border-box;
+  }
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .ancho {
+    flex: 1;
+    gap: 6px;
+  }
+
+  small {
+    color: var(--app-texto-suave);
+    font-size: 12px;
+  }
+}
+
+.texto-peligro {
+  color: var(--color-error) !important;
+}
+
+.flecha {
+  vertical-align: middle;
+}
+
+mat-card-actions[align='end'] {
+  gap: 8px;
+  padding: 8px 20px 20px !important;
+}
+
+.espacio {
+  flex: 1;
+}
+
+.vista-previa {
+  font-style: italic;
+  color: var(--naranja) !important;
+}
+
+// Barra fija que aparece cuando hay notas sin guardar
+.barra-cambios {
+  position: sticky;
+  bottom: 16px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #1b2430;
+  color: #fff;
+  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.25);
+  animation: aparecer 0.2s ease;
+
+  .mat-mdc-button {
+    --mat-button-text-label-text-color: #ffffff;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.detalle-curso .mat-mdc-card-content,
+.perfil-usuario .mat-mdc-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 16px;
+}
+
+// ---- Registros desactivados (solo los ve el administrador) ----
+.fila-inactiva {
+  opacity: 0.55;
+}
+
+.chip-inactivo {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fondo-error);
+  color: var(--color-error);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+// ---- Tipos de matrícula ----
+.tipo-REGULAR { background: var(--fondo-azul); color: var(--azul); }
+.tipo-REPITENCIA { background: var(--fondo-naranja); color: var(--naranja); }
+.tipo-REFUERZO { background: var(--fondo-morado); color: var(--morado); }
+
+// ---- Lista de cursos de una sección ----
+.lista-cursos {
+  display: flex;
+  flex-direction: column;
+}
+
+.curso-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 8px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+
+  &:not(:last-child) {
+    border-bottom: 1px solid var(--app-borde);
+  }
+
+  &:hover {
+    background: #f7f9fd;
+  }
+
+  &.inactivo {
+    opacity: 0.55;
+  }
+
+  .textos {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  small {
+    color: var(--app-texto-suave);
+  }
+}

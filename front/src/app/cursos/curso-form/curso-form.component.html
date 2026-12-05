@@ -1,0 +1,122 @@
+<div class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <a class="volver" routerLink="/cursos"><mat-icon>arrow_back</mat-icon> Volver a cursos</a>
+      <h1>{{ esEdicion ? 'Editar curso' : 'Nuevo curso' }}</h1>
+      <p class="subtitulo">
+        {{ esEdicion ? 'Actualice los datos del curso y su docente.' : 'Registre un curso dentro de una sección (ciclo) y asigne a su docente.' }}
+      </p>
+    </div>
+  </div>
+
+  <mat-card class="formulario-card">
+    <mat-card-content>
+      @if (error()) {
+        <div class="aviso aviso-error" role="alert"><mat-icon>error</mat-icon> {{ error() }}</div>
+      }
+
+      <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+        <div class="seccion-formulario">
+          <h3><mat-icon>view_module</mat-icon> Sección</h3>
+          <div class="formulario">
+            <mat-form-field appearance="outline" class="ancho-completo">
+              <mat-label>Sección (ciclo y periodo)</mat-label>
+              <mat-select formControlName="seccionId">
+                @for (s of secciones(); track s.id) {
+                  <mat-option [value]="s.id">{{ etiquetaSeccion(s) }}</mat-option>
+                }
+              </mat-select>
+              <mat-hint>Una sección regular admite hasta 5 cursos</mat-hint>
+              @if (formulario.controls.seccionId.invalid) { <mat-error>Seleccione la sección</mat-error> }
+            </mat-form-field>
+            @if (seccion()?.tipo === 'REFUERZO') {
+              <p class="nota-formulario ancho-completo"><mat-icon inline>info</mat-icon> Curso de refuerzo: está fuera de los ciclos y no da créditos.</p>
+            }
+          </div>
+        </div>
+
+        <div class="seccion-formulario">
+          <h3><mat-icon>info</mat-icon> Datos generales</h3>
+          <div class="formulario">
+            <mat-form-field appearance="outline">
+              <mat-label>Código</mat-label>
+              <input matInput formControlName="codigo" placeholder="Ej. SIS401" />
+              <mat-hint>Igual en todos los periodos (se usa para la repitencia)</mat-hint>
+              @if (formulario.controls.codigo.hasError('required')) {
+                <mat-error>El código es obligatorio</mat-error>
+              } @else if (formulario.controls.codigo.hasError('maxlength')) {
+                <mat-error>Máximo 10 caracteres</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Nombre del curso</mat-label>
+              <input matInput formControlName="nombre" />
+              @if (formulario.controls.nombre.hasError('required')) {
+                <mat-error>El nombre es obligatorio</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="ancho-completo">
+              <mat-label>Descripción</mat-label>
+              <textarea matInput formControlName="descripcion" rows="3"></textarea>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Créditos</mat-label>
+              <input matInput type="number" formControlName="creditos" min="0" max="10" />
+              @if (formulario.controls.creditos.invalid) {
+                <mat-error>Ingrese un valor entre 0 y 10</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Docente a cargo</mat-label>
+              <mat-select formControlName="docenteId">
+                <mat-option [value]="null">Por asignar</mat-option>
+                @for (d of docentes(); track d.id) {
+                  <mat-option [value]="d.id">{{ d.nombre }}{{ d.detalle ? ' · ' + d.detalle : '' }}</mat-option>
+                }
+              </mat-select>
+              <mat-hint>Al cambiarlo, la asignación anterior queda en el historial</mat-hint>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="seccion-formulario">
+          <h3><mat-icon>event</mat-icon> Programación</h3>
+          <div class="formulario">
+            <mat-form-field appearance="outline">
+              <mat-label>Fecha de inicio</mat-label>
+              <input matInput type="date" formControlName="fechaInicio" />
+              @if (formulario.controls.fechaInicio.hasError('required')) {
+                <mat-error>La fecha de inicio es obligatoria</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Fecha de fin</mat-label>
+              <input matInput type="date" formControlName="fechaFin" />
+              @if (formulario.controls.fechaFin.hasError('required')) {
+                <mat-error>La fecha de fin es obligatoria</mat-error>
+              }
+            </mat-form-field>
+
+            @if (formulario.hasError('rangoFechas')) {
+              <p class="error-formulario ancho-completo">La fecha de fin no puede ser anterior a la de inicio.</p>
+            }
+            <mat-slide-toggle formControlName="activo" class="toggle">Curso activo</mat-slide-toggle>
+          </div>
+        </div>
+
+        <div class="acciones-formulario">
+          <a mat-button routerLink="/cursos">Cancelar</a>
+          <button mat-flat-button type="submit" [disabled]="guardando()">
+            <mat-icon>{{ esEdicion ? 'save' : 'add' }}</mat-icon>
+            {{ guardando() ? 'Guardando...' : esEdicion ? 'Guardar cambios' : 'Crear curso' }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

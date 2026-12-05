@@ -1,0 +1,118 @@
+<div class="pagina">
+  <div>
+    <a class="volver" routerLink="/secciones"><mat-icon>arrow_back</mat-icon> Volver a secciones</a>
+  </div>
+
+  @if (error()) {
+    <div class="aviso aviso-error"><mat-icon>error</mat-icon> {{ error() }}</div>
+  } @else if (seccion(); as s) {
+    <div class="encabezado-pagina">
+      <div>
+        <span class="chip-codigo">{{ s.nombre }} · {{ s.periodo }}</span>
+        <h1>{{ s.tipo === 'REFUERZO' ? 'Sección de refuerzo' : 'Ciclo ' + s.numeroCiclo }}</h1>
+        <p class="subtitulo">
+          {{ s.carreraNombre ?? 'Fuera de los ciclos · los cursos no dan créditos' }}
+          @if (!s.activo) { · <strong>Inactiva</strong> }
+        </p>
+      </div>
+      <div class="acciones">
+        <a mat-stroked-button [routerLink]="['/secciones', s.id, 'editar']"><mat-icon>edit</mat-icon> Editar</a>
+        <a mat-flat-button routerLink="/cursos/nuevo" [queryParams]="{ seccionId: s.id }"
+           [disabled]="s.tipo === 'REGULAR' && s.cursos >= 5"><mat-icon>add</mat-icon> Agregar curso</a>
+      </div>
+    </div>
+
+    <div class="grid-estadisticas">
+      <app-tarjeta-estadistica icono="menu_book" [valor]="s.cursos + (s.tipo === 'REGULAR' ? ' / 5' : '')" etiqueta="Cursos activos" color="azul" />
+      <app-tarjeta-estadistica icono="groups" [valor]="s.matriculados + ' / ' + s.capacidadMaxima" etiqueta="Matriculados" color="morado" />
+    </div>
+
+    <mat-card>
+      <mat-card-content>
+        <div class="titulo-tarjeta"><h3>Cursos de la sección</h3></div>
+        <div class="lista-cursos">
+          @for (c of cursos(); track c.id) {
+            <a class="curso-item" [routerLink]="['/cursos', c.id]" [class.inactivo]="!c.activo">
+              <span class="chip-codigo">{{ c.codigo }}</span>
+              <span class="textos">
+                <strong>{{ c.nombre }}</strong>
+                <small>{{ c.profesorNombre ?? 'Docente por asignar' }} · {{ c.creditos }} créditos{{ c.activo ? '' : ' · Inactivo' }}</small>
+              </span>
+              <span class="chip-estado" [class]="c.estado | estadoCurso: 'clase'">{{ c.estado | estadoCurso }}</span>
+            </a>
+          } @empty {
+            <app-estado-vacio icono="menu_book" titulo="Sin cursos" mensaje="Agregue los cursos de esta sección." />
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <div class="titulo-tarjeta">
+          <h3>Matrícula</h3>
+          <span class="texto-suave">El tipo (regular, repitencia o refuerzo) lo determina el sistema</span>
+        </div>
+        @if (s.activo) {
+          <div class="fila-matricula">
+            <mat-form-field appearance="outline" class="campo-estudiante">
+              <mat-label>Seleccione un alumno</mat-label>
+              <mat-icon matPrefix>person_search</mat-icon>
+              <mat-select [formControl]="alumnoSeleccionado">
+                @for (a of disponibles(); track a.id) {
+                  <mat-option [value]="a.id">{{ a.nombre }} · {{ a.detalle }}</mat-option>
+                } @empty {
+                  <mat-option disabled>No hay alumnos disponibles</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <button mat-flat-button (click)="matricular()" [disabled]="alumnoSeleccionado.invalid || matriculando()">
+              <mat-icon>person_add</mat-icon> {{ matriculando() ? 'Matriculando...' : 'Matricular' }}
+            </button>
+          </div>
+        }
+
+        <div class="tabla-contenedor">
+          <table mat-table [dataSource]="matriculas()">
+            <ng-container matColumnDef="alumno">
+              <th mat-header-cell *matHeaderCellDef>Alumno</th>
+              <td mat-cell *matCellDef="let m">
+                <div class="celda-principal">
+                  <app-avatar [nombre]="m.alumnoNombre" />
+                  <span class="textos"><strong>{{ m.alumnoNombre }}</strong><small>DNI {{ m.alumnoDni }} · {{ m.alumnoEmail }}</small></span>
+                </div>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="tipo">
+              <th mat-header-cell *matHeaderCellDef>Tipo</th>
+              <td mat-cell *matCellDef="let m"><span class="chip-rol" [class]="'tipo-' + m.tipo">{{ etiquetaTipo(m.tipo) }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="cursos">
+              <th mat-header-cell *matHeaderCellDef>Cursos que lleva</th>
+              <td mat-cell *matCellDef="let m">{{ m.cursos.join(', ') || '—' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="estado">
+              <th mat-header-cell *matHeaderCellDef>Estado</th>
+              <td mat-cell *matCellDef="let m"><span class="punto-estado" [class.activo]="m.activo">{{ m.activo ? 'Activa' : 'Retirada' }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="acciones">
+              <th mat-header-cell *matHeaderCellDef class="col-acciones">Acciones</th>
+              <td mat-cell *matCellDef="let m" class="col-acciones">
+                @if (m.activo) {
+                  <button mat-icon-button (click)="retirar(m)" matTooltip="Retirar" aria-label="Retirar"><mat-icon>person_remove</mat-icon></button>
+                }
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="columnasMatricula"></tr>
+            <tr mat-row *matRowDef="let m; columns: columnasMatricula" [class.fila-inactiva]="!m.activo"></tr>
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell sin-datos" [attr.colspan]="columnasMatricula.length">No hay alumnos matriculados</td>
+            </tr>
+          </table>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  } @else {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>

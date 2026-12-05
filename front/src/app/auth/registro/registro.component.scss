@@ -1,0 +1,30 @@
+.caja-registro {
+  max-width: 560px;
+}
+
+.formulario-registro {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+  align-items: start;
+}
+
+.ancho-completo {
+  grid-column: 1 / -1;
+}
+
+.cambiar {
+  margin-top: 20px;
+  text-align: center;
+  color: var(--app-texto-suave);
+
+  a {
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 520px) {
+  .formulario-registro {
+    grid-template-columns: 1fr;
+  }
+}

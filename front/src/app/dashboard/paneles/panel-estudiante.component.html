@@ -1,0 +1,96 @@
+@if (cargando()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else {
+  @if (avance(); as a) {
+    <mat-card class="avance-carrera">
+      <mat-card-content>
+        <div class="titulo-tarjeta">
+          <div>
+            <h3>{{ a.carreraNombre }}</h3>
+            <span class="texto-suave">{{ a.cicloActual ? 'Ciclo actual: ' + a.cicloActual + ' de 8' : 'Aún sin ciclo regular' }}</span>
+          </div>
+          @if (a.aptoParaTitulo) {
+            <span class="chip-estado condicion-aprobado"><mat-icon>workspace_premium</mat-icon> Apto para titulación</span>
+          }
+        </div>
+        <div class="avance">
+          <div class="etiquetas">
+            <span>Créditos aprobados para el título</span>
+            <strong>{{ a.creditosAprobados }} / {{ a.creditosRequeridos }}</strong>
+          </div>
+          <div class="barra verde"><span [style.width.%]="porcentajeCreditos()"></span></div>
+        </div>
+        @if (a.cursosPendientesDeAprobar.length) {
+          <div class="aviso aviso-alerta pendientes">
+            <mat-icon>warning</mat-icon>
+            Cursos jalados por recuperar: <strong>{{ a.cursosPendientesDeAprobar.join(', ') }}</strong>
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <div class="grid-estadisticas">
+      <app-tarjeta-estadistica icono="menu_book" [valor]="cursos().length" etiqueta="Cursos llevados" color="azul" />
+      <app-tarjeta-estadistica icono="insights" [valor]="promedioGeneral()" etiqueta="Promedio general" color="naranja" />
+      <app-tarjeta-estadistica icono="verified" [valor]="a.cursosAprobados" etiqueta="Cursos aprobados" color="verde" />
+      <app-tarjeta-estadistica icono="workspace_premium" [valor]="porcentajeCreditos() + '%'" etiqueta="Avance de la carrera" color="morado" />
+    </div>
+  }
+
+  <div class="acciones-panel">
+    <a mat-stroked-button routerLink="/cursos"><mat-icon>menu_book</mat-icon> Ver mis cursos en tabla</a>
+  </div>
+
+  @for (grupo of porPeriodo(); track grupo.periodo) {
+    <section>
+      <div class="titulo-tarjeta">
+        <h2>Periodo {{ grupo.periodo }}</h2>
+      </div>
+      <div class="grid-tarjetas">
+        @for (m of grupo.cursos; track m.cursoId) {
+          <mat-card class="tarjeta-curso tarjeta-nota">
+            <div class="cabecera-curso">
+              <div>
+                <span class="chip-codigo">{{ m.codigo }} · {{ m.numeroCiclo ? 'Ciclo ' + m.numeroCiclo : 'Refuerzo' }}</span>
+                <h3>{{ m.nombre }}</h3>
+              </div>
+              <span class="chip-estado" [class]="m.estado | estadoCurso: 'clase'">{{ m.estado | estadoCurso }}</span>
+            </div>
+            <mat-card-content>
+              <div class="meta">
+                <span><mat-icon>person</mat-icon>{{ m.profesorNombre ?? 'Docente por asignar' }}</span>
+                <span><mat-icon>workspace_premium</mat-icon>{{ m.creditos ? m.creditos + ' créditos' : 'Sin créditos' }}</span>
+                @if (m.tipoMatricula !== 'REGULAR') {
+                  <span class="chip-rol" [class]="'tipo-' + m.tipoMatricula">{{ tipos[m.tipoMatricula] }}</span>
+                }
+              </div>
+              <div class="notas">
+                <div>
+                  <small>Parcial</small>
+                  <span class="nota-grande">{{ m.notaParcial ?? '—' }}</span>
+                </div>
+                <div>
+                  <small>Final</small>
+                  <span class="nota-grande">{{ m.notaFinal ?? '—' }}</span>
+                </div>
+                <div class="destacado">
+                  <small>Promedio</small>
+                  <span class="nota-grande" [class]="m.condicion">{{ m.promedio ?? '—' }}</span>
+                </div>
+              </div>
+            </mat-card-content>
+            <mat-card-actions>
+              <span class="chip-estado" [class]="'condicion-' + m.condicion">{{ m.condicion | condicion }}</span>
+              <span class="espacio"></span>
+              <a mat-button [routerLink]="['/cursos', m.cursoId]">Ver curso</a>
+            </mat-card-actions>
+          </mat-card>
+        }
+      </div>
+    </section>
+  } @empty {
+    <mat-card>
+      <app-estado-vacio icono="school" titulo="Aún no está matriculado" mensaje="Cuando el administrador lo matricule en una sección, verá aquí sus cursos y notas." />
+    </mat-card>
+  }
+}

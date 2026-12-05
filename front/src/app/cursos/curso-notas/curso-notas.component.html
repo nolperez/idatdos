@@ -1,0 +1,159 @@
+<div class="pagina">
+  <div>
+    <a class="volver" [routerLink]="['/cursos', cursoId]"><mat-icon>arrow_back</mat-icon> Volver al curso</a>
+  </div>
+
+  @if (error()) {
+    <div class="aviso aviso-error"><mat-icon>error</mat-icon> {{ error() }}</div>
+    <mat-card>
+      <app-estado-vacio icono="lock" titulo="No puede ver este curso" mensaje="Solo el docente asignado y el administrador pueden ver sus notas.">
+        <a mat-stroked-button routerLink="/cursos">Ir al catálogo</a>
+      </app-estado-vacio>
+    </mat-card>
+  } @else if (curso(); as curso) {
+    <div class="encabezado-pagina">
+      <div>
+        <span class="chip-codigo">{{ curso.codigo }} · {{ curso.cicloEtiqueta }} · {{ curso.seccionNombre }} {{ curso.periodo }}</span>
+        <h1>{{ curso.nombre }}</h1>
+        <p class="subtitulo">
+          <span class="chip-estado" [class]="curso.estado | estadoCurso: 'clase'">{{ curso.estado | estadoCurso }}</span>
+          · {{ curso.profesorNombre ?? 'Docente por asignar' }}
+        </p>
+      </div>
+    </div>
+
+    <div class="grid-estadisticas">
+      <app-tarjeta-estadistica icono="groups" [valor]="filas().length" etiqueta="Alumnos del curso" color="azul" />
+      <app-tarjeta-estadistica icono="insights" [valor]="promedioCurso()" etiqueta="Promedio del curso" color="morado" />
+      <app-tarjeta-estadistica icono="verified" [valor]="aprobados()" etiqueta="Aprobados" color="verde" [detalle]="desaprobados() + ' desaprobado(s)'" />
+      <app-tarjeta-estadistica icono="pending_actions" [valor]="pendientes()" etiqueta="Sin promedio" color="naranja" />
+    </div>
+
+    @if (esAdmin()) {
+      <div class="aviso aviso-info">
+        <mat-icon>info</mat-icon>
+        Las notas las registra el docente asignado. Para matricular o retirar alumnos, use la sección.
+        <a mat-button [routerLink]="['/secciones', curso.seccionId]">Ir a la sección</a>
+      </div>
+    }
+    @if (esProfesor() && !puedeCalificar()) {
+      <div class="aviso aviso-alerta"><mat-icon>schedule</mat-icon> Podrá registrar notas cuando el curso inicie.</div>
+    }
+
+    <mat-card>
+      <mat-card-content>
+        <div class="titulo-tarjeta">
+          <h3>Estudiantes y notas</h3>
+          <span class="texto-suave">Parcial 50 % + Final 50 % · Aprueba con 10.5 o más · Vacío = sin nota</span>
+        </div>
+
+        @if (cargando()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+
+        <div class="tabla-contenedor">
+          <table mat-table [dataSource]="filas()">
+            <ng-container matColumnDef="estudiante">
+              <th mat-header-cell *matHeaderCellDef>Estudiante</th>
+              <td mat-cell *matCellDef="let f">
+                <div class="celda-principal">
+                  <app-avatar [nombre]="f.alumnoNombre" />
+                  <span class="textos">
+                    <strong>{{ f.alumnoNombre }}
+                      @if (f.tipoMatricula !== 'REGULAR') { <span class="chip-rol" [class]="'tipo-' + f.tipoMatricula">{{ etiquetaTipo(f.tipoMatricula) }}</span> }
+                    </strong>
+                    <small>{{ f.alumnoEmail }}</small>
+                  </span>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="notaParcial">
+              <th mat-header-cell *matHeaderCellDef>Parcial</th>
+              <td mat-cell *matCellDef="let f">
+                @if (puedeCalificar()) {
+                  <input class="input-nota" type="number" min="0" max="20" step="0.5" placeholder="—"
+                         [formControl]="formulario(f).controls.notaParcial" aria-label="Nota parcial"
+                         [class.invalida]="formulario(f).controls.notaParcial.invalid"
+                         [class.modificada]="formulario(f).controls.notaParcial.dirty" />
+                } @else {
+                  <span class="nota-grande">{{ f.parcial?.calificacion ?? '—' }}</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="notaFinal">
+              <th mat-header-cell *matHeaderCellDef>Final</th>
+              <td mat-cell *matCellDef="let f">
+                @if (puedeCalificar()) {
+                  <input class="input-nota" type="number" min="0" max="20" step="0.5" placeholder="—"
+                         [formControl]="formulario(f).controls.notaFinal" aria-label="Nota final"
+                         [class.invalida]="formulario(f).controls.notaFinal.invalid"
+                         [class.modificada]="formulario(f).controls.notaFinal.dirty" />
+                } @else {
+                  <span class="nota-grande">{{ f.notaFinal?.calificacion ?? '—' }}</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="promedio">
+              <th mat-header-cell *matHeaderCellDef>Promedio</th>
+              <td mat-cell *matCellDef="let f">
+                @if (formulario(f).dirty) {
+                  <span class="nota-grande vista-previa" matTooltip="Vista previa: aún no se guarda">{{ vistaPrevia(f).promedio ?? '—' }}</span>
+                } @else {
+                  <span class="nota-grande" [class]="f.condicion">{{ f.promedio ?? '—' }}</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="condicion">
+              <th mat-header-cell *matHeaderCellDef>Condición</th>
+              <td mat-cell *matCellDef="let f">
+                @if (formulario(f).dirty) {
+                  <span class="chip-estado" [class]="'condicion-' + vistaPrevia(f).condicion">{{ vistaPrevia(f).condicion | condicion }}*</span>
+                } @else {
+                  <span class="chip-estado" [class]="'condicion-' + f.condicion">{{ f.condicion | condicion }}</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="acciones">
+              <th mat-header-cell *matHeaderCellDef class="col-acciones">Acciones</th>
+              <td mat-cell *matCellDef="let f" class="col-acciones">
+                @if (puedeCalificar()) {
+                  <button mat-stroked-button (click)="guardarFila(f)" aria-label="Guardar notas"
+                          [disabled]="formulario(f).pristine || formulario(f).invalid || guardandoId() === f.alumnoId">
+                    {{ guardandoId() === f.alumnoId ? 'Guardando...' : 'Guardar' }}
+                  </button>
+                }
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+            <tr mat-row *matRowDef="let f; columns: columnas"></tr>
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell sin-datos" [attr.colspan]="columnas.length">
+                {{ cargando() ? 'Cargando...' : 'No hay estudiantes matriculados' }}
+              </td>
+            </tr>
+          </table>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    @if (puedeCalificar() && filasModificadas.length) {
+      <div class="barra-cambios">
+        <mat-icon>edit_note</mat-icon>
+        <span><strong>{{ filasModificadas.length }}</strong> estudiante(s) con cambios sin guardar</span>
+        <span class="espacio"></span>
+        <button mat-button (click)="descartarCambios()">Descartar</button>
+        <button mat-flat-button (click)="guardarTodo()" [disabled]="guardandoTodo()">
+          <mat-icon>save</mat-icon> {{ guardandoTodo() ? 'Guardando...' : 'Guardar todo' }}
+        </button>
+      </div>
+    }
+  } @else {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>

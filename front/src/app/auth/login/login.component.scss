@@ -1,0 +1,295 @@
+.pantalla {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  min-height: 100vh;
+  background: #fff;
+}
+
+// ---- Panel de presentación ----
+.presentacion {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px 56px;
+  overflow: hidden;
+  background: var(--app-degradado);
+  color: #fff;
+
+  // Círculos decorativos
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  &::before {
+    width: 420px;
+    height: 420px;
+    right: -120px;
+    top: -120px;
+  }
+
+  &::after {
+    width: 300px;
+    height: 300px;
+    left: -100px;
+    bottom: -80px;
+  }
+
+  .logo {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  strong,
+  small {
+    color: #fff;
+  }
+}
+
+.marca {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  .logo {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--app-degradado);
+    color: #fff;
+  }
+
+  strong {
+    display: block;
+    font-family: Poppins, sans-serif;
+    font-size: 16px;
+  }
+
+  small {
+    font-weight: 600;
+    letter-spacing: 2px;
+    opacity: 0.85;
+  }
+}
+
+.mensaje {
+  position: relative;
+  z-index: 1;
+  max-width: 480px;
+
+  h1 {
+    color: #fff;
+    font-size: 38px;
+    line-height: 1.2;
+  }
+
+  p {
+    margin: 16px 0 28px;
+    font-size: 16px;
+    opacity: 0.9;
+  }
+}
+
+.beneficios {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 500;
+  }
+
+  mat-icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 6px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.16);
+  }
+}
+
+.pie {
+  position: relative;
+  z-index: 1;
+  opacity: 0.75;
+}
+
+// ---- Formulario ----
+.acceso {
+  display: grid;
+  place-items: center;
+  padding: 32px 24px;
+}
+
+.caja {
+  width: 100%;
+  max-width: 400px;
+
+  h2 {
+    font-size: 26px;
+  }
+
+  > .texto-suave {
+    margin: 6px 0 20px;
+  }
+
+  .aviso {
+    margin-bottom: 16px;
+  }
+}
+
+.marca-movil {
+  display: none;
+  margin-bottom: 28px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  mat-icon[matPrefix] {
+    margin: 0 4px 0 12px;
+    color: var(--app-texto-suave);
+  }
+}
+
+.boton-ingresar {
+  height: 48px;
+  margin-top: 4px;
+  border-radius: 12px;
+  font-size: 15px;
+
+  mat-spinner {
+    display: inline-block;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+}
+
+.separador {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 28px 0 14px;
+  color: var(--app-texto-suave);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--app-borde);
+  }
+}
+
+.cuentas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.cuenta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 8px;
+  border: 1px solid var(--app-borde);
+  border-radius: 14px;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    border-color: var(--mat-sys-primary);
+    box-shadow: var(--app-sombra-hover);
+    transform: translateY(-2px);
+  }
+
+  .icono-cuenta {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--fondo-azul);
+    color: var(--azul);
+  }
+
+  .textos {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  strong {
+    font-size: 13px;
+    color: #1b2430;
+  }
+
+  small {
+    font-size: 11px;
+    color: var(--app-texto-suave);
+  }
+}
+
+.registro {
+  margin-top: 20px;
+  text-align: center;
+  color: var(--app-texto-suave);
+
+  a {
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 900px) {
+  .pantalla {
+    grid-template-columns: 1fr;
+  }
+
+  .presentacion {
+    display: none;
+  }
+
+  .marca-movil {
+    display: flex;
+  }
+}
+
+@media (max-width: 420px) {
+  .cuentas {
+    grid-template-columns: 1fr;
+  }
+
+  .cuenta {
+    flex-direction: row;
+    justify-content: flex-start;
+
+    .textos {
+      text-align: left;
+    }
+  }
+}

@@ -1,0 +1,92 @@
+<div class="pagina">
+  <div>
+    <a class="volver" routerLink="/cursos"><mat-icon>arrow_back</mat-icon> Volver a cursos</a>
+  </div>
+
+  @if (error()) {
+    <mat-card>
+      <app-estado-vacio icono="error" titulo="No se pudo mostrar el curso" [mensaje]="error()!">
+        <a mat-stroked-button routerLink="/cursos">Ir al catálogo</a>
+      </app-estado-vacio>
+    </mat-card>
+  } @else if (curso(); as curso) {
+    <mat-card class="detalle-curso">
+      <div class="portada">
+        <div>
+          <span class="chip-codigo claro">{{ curso.codigo }} · {{ curso.cicloEtiqueta }} · {{ curso.seccionNombre }} {{ curso.periodo }}</span>
+          <h1>{{ curso.nombre }}</h1>
+          <p>{{ curso.descripcion || 'Sin descripción registrada.' }}</p>
+          @if (curso.carreraNombre) { <p class="carrera">{{ curso.carreraNombre }}</p> }
+        </div>
+        <span class="chip-estado" [class]="curso.estado | estadoCurso: 'clase'">
+          <mat-icon>{{ curso.estado | estadoCurso: 'icono' }}</mat-icon>{{ curso.estado | estadoCurso }}
+        </span>
+      </div>
+
+      <mat-card-content>
+        @if (!curso.activo) {
+          <div class="aviso aviso-error"><mat-icon>block</mat-icon> Curso desactivado: solo el administrador lo ve.</div>
+        }
+        @if (curso.estado === 'proximo') {
+          <div class="aviso aviso-alerta">
+            <mat-icon>schedule</mat-icon>
+            {{ curso.diasParaInicio() === 0 ? 'El curso comienza hoy.' : 'El curso comienza en ' + curso.diasParaInicio() + ' días.' }}
+          </div>
+        }
+
+        <div class="mosaicos">
+          <div class="mosaico">
+            <mat-icon>person</mat-icon>
+            <div>
+              <small>Profesor</small>
+              <strong>{{ curso.profesorNombre ?? 'Por asignar' }}</strong>
+            </div>
+          </div>
+          <div class="mosaico">
+            <mat-icon>event</mat-icon>
+            <div>
+              <small>Periodo</small>
+              <strong>{{ curso.fechaInicio | date: 'dd MMM' }} – {{ curso.fechaFin | date: 'dd MMM yyyy' }}</strong>
+            </div>
+          </div>
+          <div class="mosaico">
+            <mat-icon>workspace_premium</mat-icon>
+            <div>
+              <small>Créditos</small>
+              <strong>{{ curso.esRefuerzo ? 'Sin créditos (refuerzo)' : curso.creditos }}</strong>
+            </div>
+          </div>
+          <div class="mosaico">
+            <mat-icon>groups</mat-icon>
+            <div class="ancho">
+              <small>Matriculados</small>
+              <strong>{{ curso.matriculados }} de {{ curso.cupos }} · {{ curso.cuposDisponibles }} libres</strong>
+              <div class="barra" [class.llena]="curso.cuposDisponibles === 0">
+                <span [style.width.%]="(curso.matriculados / curso.cupos) * 100"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions align="end">
+        <ng-container *appTieneRol="['admin']">
+          @if (curso.activo) {
+            <button mat-button class="texto-peligro" (click)="desactivar(curso)"><mat-icon>block</mat-icon> Desactivar</button>
+          } @else {
+            <button mat-button (click)="reactivar(curso)"><mat-icon>restore</mat-icon> Reactivar</button>
+          }
+          <a mat-stroked-button [routerLink]="['/secciones', curso.seccionId]"><mat-icon>view_module</mat-icon> Ver sección</a>
+        </ng-container>
+        <a *appTieneRol="['admin']" mat-stroked-button [routerLink]="['/cursos', curso.id, 'editar']">
+          <mat-icon>edit</mat-icon> Editar
+        </a>
+        @if (puedeVerNotas(curso)) {
+          <a mat-flat-button [routerLink]="['/cursos', curso.id, 'notas']"><mat-icon>grading</mat-icon> Estudiantes y notas</a>
+        }
+      </mat-card-actions>
+    </mat-card>
+  } @else {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>

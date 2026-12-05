@@ -1,0 +1,94 @@
+@if (cargando()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else {
+  <div class="grid-estadisticas">
+    <app-tarjeta-estadistica icono="group" [valor]="totalUsuarios()" etiqueta="Usuarios registrados" color="morado" />
+    <app-tarjeta-estadistica icono="menu_book" [valor]="totalCursos()" etiqueta="Cursos en catálogo" color="azul" />
+    <app-tarjeta-estadistica icono="play_circle" [valor]="cursosActivos()" etiqueta="Cursos en dictado" color="verde" />
+    <app-tarjeta-estadistica icono="how_to_reg" [valor]="totalMatriculas()" etiqueta="Matrículas activas" color="naranja" />
+  </div>
+
+  <section>
+    <h2 class="titulo-seccion">Accesos rápidos</h2>
+    <div class="accesos">
+      <a class="acceso-rapido" routerLink="/cursos/nuevo">
+        <span class="icono"><mat-icon>add_circle</mat-icon></span>
+        <span>Nuevo curso<small>Crear y asignar docente</small></span>
+      </a>
+      <a class="acceso-rapido" routerLink="/usuarios/nuevo">
+        <span class="icono"><mat-icon>person_add</mat-icon></span>
+        <span>Nuevo usuario<small>Registrar una cuenta</small></span>
+      </a>
+      <a class="acceso-rapido" routerLink="/secciones">
+        <span class="icono"><mat-icon>how_to_reg</mat-icon></span>
+        <span>Matricular<small>Elegir una sección (ciclo)</small></span>
+      </a>
+    </div>
+  </section>
+
+  <div class="grid-dos">
+    <mat-card>
+      <mat-card-content>
+        <div class="titulo-tarjeta"><h3>Cursos por estado</h3></div>
+        <div class="distribucion">
+          @for (item of cursosPorEstado(); track item.clave) {
+            <div class="fila">
+              <div class="etiquetas">
+                <span class="chip-estado" [class]="item.clave | estadoCurso: 'clase'">
+                  <mat-icon>{{ item.clave | estadoCurso: 'icono' }}</mat-icon>{{ item.clave | estadoCurso }}
+                </span>
+                <span>{{ item.valor }}</span>
+              </div>
+              <div [class]="'barra tono-' + item.clave"><span [style.width.%]="item.porcentaje"></span></div>
+            </div>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <div class="titulo-tarjeta">
+          <h3>Usuarios por rol</h3>
+          <a mat-button routerLink="/usuarios">Ver todos</a>
+        </div>
+        <div class="distribucion">
+          @for (item of usuariosPorRol(); track item.clave) {
+            <div class="fila">
+              <div class="etiquetas">
+                <span class="chip-rol" [class]="'rol-' + item.clave">{{ item.etiqueta }}</span>
+                <span>{{ item.valor }}</span>
+              </div>
+              <div [class]="'barra tono-' + item.clave"><span [style.width.%]="item.porcentaje"></span></div>
+            </div>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <mat-card>
+    <mat-card-content>
+      <div class="titulo-tarjeta">
+        <h3>Próximos inicios</h3>
+        <a mat-button routerLink="/cursos">Ver catálogo</a>
+      </div>
+      <div class="lista-proximos">
+        @for (curso of proximos(); track curso.id) {
+          <a class="proximo" [routerLink]="['/cursos', curso.id]">
+            <span class="chip-codigo">{{ curso.codigo }}</span>
+            <span class="textos">
+              <strong>{{ curso.nombre }}</strong>
+              <small>{{ curso.profesorNombre ?? 'Docente por asignar' }} · {{ curso.matriculados }}/{{ curso.cupos }} matriculados</small>
+            </span>
+            <span class="cuenta-regresiva">
+              {{ curso.diasParaInicio() === 0 ? 'Hoy' : 'En ' + curso.diasParaInicio() + ' días' }}
+            </span>
+          </a>
+        } @empty {
+          <app-estado-vacio icono="event_available" titulo="Sin inicios programados" mensaje="No hay cursos por comenzar." />
+        }
+      </div>
+    </mat-card-content>
+  </mat-card>
+}

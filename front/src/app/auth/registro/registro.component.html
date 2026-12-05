@@ -1,0 +1,127 @@
+<div class="pantalla">
+  <!-- Presentación (se oculta en pantallas pequeñas) -->
+  <section class="presentacion">
+    <div class="marca">
+      <span class="logo"><mat-icon>school</mat-icon></span>
+      <div>
+        <strong>Gestión Académica</strong>
+        <small>IDAT</small>
+      </div>
+    </div>
+
+    <div class="mensaje">
+      <h1>Crea tu cuenta de alumno</h1>
+      <p>Regístrate con tus datos y tu carrera. Luego el administrador te matriculará en tu ciclo.</p>
+      <ul class="beneficios">
+        <li><mat-icon>menu_book</mat-icon> Consulta los cursos que llevas</li>
+        <li><mat-icon>grading</mat-icon> Revisa tus notas parcial y final</li>
+        <li><mat-icon>workspace_premium</mat-icon> Sigue tu avance de créditos</li>
+      </ul>
+    </div>
+
+    <small class="pie">© {{ anio }} · Desarrollo de Interfaces 3</small>
+  </section>
+
+  <!-- Formulario de registro -->
+  <section class="acceso">
+    <div class="caja caja-registro">
+      <div class="marca marca-movil">
+        <span class="logo"><mat-icon>school</mat-icon></span>
+        <strong>Gestión Académica IDAT</strong>
+      </div>
+
+      <h2>Registro de alumnos</h2>
+      <p class="texto-suave">¿Eres docente? Tu cuenta la crea el administrador.</p>
+
+      @if (error()) {
+        <div class="aviso aviso-error" role="alert"><mat-icon>error</mat-icon> {{ error() }}</div>
+      }
+
+      <form [formGroup]="formulario" (ngSubmit)="registrar()" class="formulario-registro" novalidate>
+        <mat-form-field appearance="outline">
+          <mat-label>DNI</mat-label>
+          <input matInput formControlName="dni" maxlength="8" inputmode="numeric" />
+          @if (formulario.controls.dni.hasError('required')) {
+            <mat-error>El DNI es obligatorio</mat-error>
+          } @else if (formulario.controls.dni.hasError('pattern')) {
+            <mat-error>El DNI debe tener 8 dígitos</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Carrera</mat-label>
+          <mat-select formControlName="carreraId">
+            @for (c of carreras(); track c.id) {
+              <mat-option [value]="c.id">{{ c.nombre }}</mat-option>
+            }
+          </mat-select>
+          @if (formulario.controls.carreraId.invalid) { <mat-error>Elige tu carrera</mat-error> }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre</mat-label>
+          <input matInput formControlName="nombre" autocomplete="given-name" />
+          @if (formulario.controls.nombre.invalid) { <mat-error>El nombre es obligatorio</mat-error> }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Apellido</mat-label>
+          <input matInput formControlName="apellido" autocomplete="family-name" />
+          @if (formulario.controls.apellido.invalid) { <mat-error>El apellido es obligatorio</mat-error> }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="ancho-completo">
+          <mat-label>Correo electrónico</mat-label>
+          <mat-icon matPrefix>mail</mat-icon>
+          <input matInput type="email" formControlName="email" autocomplete="email" />
+          @if (formulario.controls.email.hasError('required')) {
+            <mat-error>El correo es obligatorio</mat-error>
+          } @else if (formulario.controls.email.hasError('email')) {
+            <mat-error>Ingresa un correo válido</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Teléfono (opcional)</mat-label>
+          <input matInput formControlName="telefono" autocomplete="tel" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Fecha de nacimiento (opcional)</mat-label>
+          <input matInput type="date" formControlName="fechaNacimiento" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Contraseña</mat-label>
+          <input matInput [type]="verPassword ? 'text' : 'password'" formControlName="password" autocomplete="new-password" />
+          <button mat-icon-button matSuffix type="button" (click)="verPassword = !verPassword" aria-label="Mostrar contraseña">
+            <mat-icon>{{ verPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (formulario.controls.password.hasError('required')) {
+            <mat-error>La contraseña es obligatoria</mat-error>
+          } @else if (formulario.controls.password.hasError('minlength')) {
+            <mat-error>Mínimo 6 caracteres</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Repite la contraseña</mat-label>
+          <input matInput [type]="verPassword ? 'text' : 'password'" formControlName="confirmacion" autocomplete="new-password" />
+          @if (formulario.controls.confirmacion.hasError('required')) {
+            <mat-error>Repite la contraseña</mat-error>
+          }
+        </mat-form-field>
+
+        @if (formulario.hasError('contrasenasDistintas') && formulario.controls.confirmacion.touched) {
+          <p class="error-formulario ancho-completo">Las contraseñas no coinciden.</p>
+        }
+
+        <button mat-flat-button type="submit" class="boton-ingresar ancho-completo" [disabled]="enviando()">
+          {{ enviando() ? 'Creando cuenta...' : 'Crear mi cuenta' }}
+        </button>
+      </form>
+
+      <p class="cambiar">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,13 @@
+# Front (Angular)
+node_modules/
+dist/
+.angular/
+
+# Back (Spring Boot)
+target/
+
+# Editores y entorno
+.vscode/
+.idea/
+*.log
+.env

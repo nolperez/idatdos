@@ -1,0 +1,149 @@
+<div class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <a class="volver" routerLink="/usuarios"><mat-icon>arrow_back</mat-icon> Volver a usuarios</a>
+      <h1>{{ esEdicion ? 'Editar usuario' : 'Nuevo usuario' }}</h1>
+      <p class="subtitulo">
+        {{ esEdicion ? 'Actualice los datos de la cuenta y su perfil.' : 'Registre una cuenta de administrador, docente o alumno.' }}
+      </p>
+    </div>
+  </div>
+
+  <mat-card class="formulario-card">
+    <mat-card-content>
+      @if (error()) {
+        <div class="aviso aviso-error" role="alert"><mat-icon>error</mat-icon> {{ error() }}</div>
+      }
+      @if (editandoPropiaCuenta) {
+        <div class="aviso aviso-info"><mat-icon>shield_person</mat-icon> Es su propia cuenta: no puede cambiar su rol ni desactivarla.</div>
+      }
+
+      <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+        <div class="seccion-formulario">
+          <h3><mat-icon>badge</mat-icon> Datos personales</h3>
+          <div class="formulario">
+            <mat-form-field appearance="outline">
+              <mat-label>DNI</mat-label>
+              <input matInput formControlName="dni" maxlength="8" inputmode="numeric" />
+              @if (formulario.controls.dni.hasError('required')) {
+                <mat-error>El DNI es obligatorio</mat-error>
+              } @else if (formulario.controls.dni.hasError('pattern')) {
+                <mat-error>El DNI debe tener 8 dígitos</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Nombre</mat-label>
+              <input matInput formControlName="nombre" />
+              @if (formulario.controls.nombre.hasError('required')) { <mat-error>El nombre es obligatorio</mat-error> }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Apellido</mat-label>
+              <input matInput formControlName="apellido" />
+              @if (formulario.controls.apellido.hasError('required')) { <mat-error>El apellido es obligatorio</mat-error> }
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="seccion-formulario">
+          <h3><mat-icon>key</mat-icon> Acceso</h3>
+          <div class="formulario">
+            <mat-form-field appearance="outline">
+              <mat-label>Email institucional</mat-label>
+              <mat-icon matPrefix>mail</mat-icon>
+              <input matInput type="email" formControlName="email" placeholder="usuario@idat.edu.pe" />
+              @if (formulario.controls.email.hasError('required')) {
+                <mat-error>El email es obligatorio</mat-error>
+              } @else if (formulario.controls.email.hasError('email')) {
+                <mat-error>Ingrese un email válido</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ esEdicion ? 'Nueva contraseña (opcional)' : 'Contraseña' }}</mat-label>
+              <mat-icon matPrefix>lock</mat-icon>
+              <input matInput [type]="verPassword ? 'text' : 'password'" formControlName="password" autocomplete="new-password" />
+              <button mat-icon-button matSuffix type="button" (click)="verPassword = !verPassword" aria-label="Mostrar contraseña">
+                <mat-icon>{{ verPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+              <mat-hint>{{ esEdicion ? 'Déjela vacía para conservar la actual' : 'Mínimo 6 caracteres; se guarda cifrada' }}</mat-hint>
+              @if (formulario.controls.password.hasError('required')) {
+                <mat-error>La contraseña es obligatoria</mat-error>
+              } @else if (formulario.controls.password.hasError('minlength')) {
+                <mat-error>Mínimo 6 caracteres</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Rol</mat-label>
+              <mat-select formControlName="rol">
+                @for (rol of roles; track rol) {
+                  <mat-option [value]="rol">{{ etiquetas[rol] }}</mat-option>
+                }
+              </mat-select>
+              <mat-hint>Define qué puede hacer en el sistema</mat-hint>
+            </mat-form-field>
+            <mat-slide-toggle formControlName="activo" class="toggle">
+              {{ formulario.controls.activo.value ? 'Cuenta activa' : 'Cuenta inactiva (no puede iniciar sesión)' }}
+            </mat-slide-toggle>
+          </div>
+        </div>
+
+        @if (rolElegido() === 'profesor') {
+          <div class="seccion-formulario" formGroupName="docente">
+            <h3><mat-icon>co_present</mat-icon> Perfil de docente</h3>
+            <div class="formulario">
+              <mat-form-field appearance="outline">
+                <mat-label>Especialidad</mat-label>
+                <input matInput formControlName="especialidad" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Grado académico</mat-label>
+                <input matInput formControlName="gradoAcademico" placeholder="Ej. Magíster" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Teléfono</mat-label>
+                <input matInput formControlName="telefono" />
+              </mat-form-field>
+            </div>
+          </div>
+        }
+
+        @if (rolElegido() === 'estudiante') {
+          <div class="seccion-formulario" formGroupName="alumno">
+            <h3><mat-icon>school</mat-icon> Perfil de alumno</h3>
+            <div class="formulario">
+              <mat-form-field appearance="outline">
+                <mat-label>Carrera</mat-label>
+                <mat-select formControlName="carreraId">
+                  @for (c of carreras(); track c.id) {
+                    <mat-option [value]="c.id">{{ c.codigo }} · {{ c.nombre }}</mat-option>
+                  }
+                </mat-select>
+                @if (formulario.controls.alumno.controls.carreraId.invalid) { <mat-error>Seleccione la carrera</mat-error> }
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>DNI del apoderado (opcional)</mat-label>
+                <input matInput formControlName="dniApoderado" maxlength="8" inputmode="numeric" />
+                @if (formulario.controls.alumno.controls.dniApoderado.invalid) { <mat-error>Debe tener 8 dígitos</mat-error> }
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Teléfono</mat-label>
+                <input matInput formControlName="telefono" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Fecha de nacimiento</mat-label>
+                <input matInput type="date" formControlName="fechaNacimiento" />
+              </mat-form-field>
+            </div>
+          </div>
+        }
+
+        <div class="acciones-formulario">
+          <a mat-button routerLink="/usuarios">Cancelar</a>
+          <button mat-flat-button type="submit" [disabled]="guardando()">
+            <mat-icon>{{ esEdicion ? 'save' : 'person_add' }}</mat-icon>
+            {{ guardando() ? 'Guardando...' : esEdicion ? 'Guardar cambios' : 'Crear usuario' }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

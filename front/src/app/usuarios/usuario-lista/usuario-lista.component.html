@@ -1,0 +1,107 @@
+<div class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Usuarios</h1>
+      <p class="subtitulo">Administre las cuentas. Las desactivadas se conservan y solo usted las ve.</p>
+    </div>
+    <div class="acciones">
+      <a mat-flat-button routerLink="nuevo"><mat-icon>person_add</mat-icon> Nuevo usuario</a>
+    </div>
+  </div>
+
+  <mat-card>
+    <mat-card-content>
+      <div class="barra-herramientas">
+        <mat-chip-listbox
+          aria-label="Filtrar por rol"
+          [value]="filtroRol()"
+          (change)="elegirRol($event.value ?? 'todos')"
+          hideSingleSelectionIndicator
+        >
+          <mat-chip-option value="todos">Todos · {{ conteo().todos }}</mat-chip-option>
+          @for (rol of roles; track rol) {
+            <mat-chip-option [value]="rol">{{ etiquetas[rol] }} · {{ conteo()[rol] }}</mat-chip-option>
+          }
+        </mat-chip-listbox>
+
+        <mat-form-field appearance="outline" class="filtro" subscriptSizing="dynamic">
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput (input)="filtrar(buscar.value)" #buscar placeholder="Buscar por nombre o email" aria-label="Buscar" />
+        </mat-form-field>
+      </div>
+
+      @if (cargando()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      @if (error()) {
+        <div class="aviso aviso-error">
+          <mat-icon>error</mat-icon> {{ error() }}
+          <button mat-button (click)="cargar()">Reintentar</button>
+        </div>
+      }
+
+      <div class="tabla-contenedor">
+        <table mat-table [dataSource]="datos" matSort>
+          <ng-container matColumnDef="nombreCompleto">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Usuario</th>
+            <td mat-cell *matCellDef="let u">
+              <div class="celda-principal">
+                <app-avatar [nombre]="u.nombreCompleto" />
+                <span class="textos">
+                  <strong>{{ u.nombreCompleto }} @if (esUsuarioActual(u)) { <small>(usted)</small> }</strong>
+                  <small>DNI {{ u.dni }} · {{ u.email }}</small>
+                </span>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="rol">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Rol</th>
+            <td mat-cell *matCellDef="let u"><span class="chip-rol" [class]="'rol-' + u.rol">{{ u.rolEtiqueta }}</span></td>
+          </ng-container>
+
+          <ng-container matColumnDef="activo">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Estado</th>
+            <td mat-cell *matCellDef="let u">
+              <span class="punto-estado" [class.activo]="u.activo">{{ u.activo ? 'Activo' : 'Inactivo' }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="col-acciones">Acciones</th>
+            <td mat-cell *matCellDef="let u" class="col-acciones" (click)="$event.stopPropagation()">
+              <a mat-icon-button [routerLink]="[u.id, 'editar']" matTooltip="Editar" aria-label="Editar">
+                <mat-icon>edit</mat-icon>
+              </a>
+              @if (u.activo) {
+                <button
+                  mat-icon-button
+                  (click)="desactivar(u)"
+                  [disabled]="esUsuarioActual(u)"
+                  [matTooltip]="esUsuarioActual(u) ? 'No puede desactivar su propia cuenta' : 'Desactivar'"
+                  aria-label="Desactivar"
+                >
+                  <mat-icon>block</mat-icon>
+                </button>
+              } @else {
+                <button mat-icon-button (click)="reactivar(u)" matTooltip="Reactivar" aria-label="Reactivar"><mat-icon>restore</mat-icon></button>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+          <tr mat-row *matRowDef="let u; columns: columnas" class="fila-clicable" [class.fila-inactiva]="!u.activo" (click)="abrir(u)"></tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell" [attr.colspan]="columnas.length">
+              @if (!cargando()) {
+                <app-estado-vacio icono="person_search" titulo="No se encontraron usuarios" mensaje="Pruebe con otro texto o cambie el filtro de rol." />
+              }
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[5, 10, 20]" [pageSize]="10" showFirstLastButtons />
+    </mat-card-content>
+  </mat-card>
+</div>
