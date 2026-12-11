@@ -20,10 +20,10 @@ import pe.edu.idat.academico.model.TipoRol;
 import pe.edu.idat.academico.security.UsuarioAutenticado;
 import pe.edu.idat.academico.service.*;
 
-/** Actualizar y eliminar (desactivar) una nota: solo el docente asignado al curso. */
+/** Actualizar y eliminar (desactivar) una nota: admin o el docente asignado al curso. */
 @RestController
 @RequestMapping("/api/notas")
-@PreAuthorize("hasRole('PROFESOR')")
+@PreAuthorize("hasAnyRole('ADMIN', 'PROFESOR')")
 public class NotaController {
 
     private final NotaService notaService;

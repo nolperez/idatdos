@@ -108,7 +108,9 @@ export interface MiCursoDto {
   profesorNombre: string | null;
   notaParcial: number | null;
   notaFinal: number | null;
-  promedio: number | null;
+  ponderacionParcial: number | null; // porcentaje registrado con la nota (null si aún no hay nota)
+  ponderacionFinal: number | null;
+  promedio: number | null; // promedio ponderado con 1 decimal, calculado por la API
   condicion: Condicion;
 }
 

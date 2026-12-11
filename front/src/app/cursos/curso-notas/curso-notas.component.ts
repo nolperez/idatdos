@@ -45,7 +45,11 @@ export class CursoNotasComponent implements OnInit, ConCambiosPendientes {
 
   readonly esAdmin = computed(() => this.auth.rol() === 'admin');
   readonly esProfesor = computed(() => this.auth.rol() === 'profesor');
-  readonly puedeCalificar = computed(() => this.esProfesor() && this.curso()?.estado !== 'proximo');
+  // Califican el docente asignado (la ruta ya lo exige) y el administrador, cuando el curso está activo y ya inició
+  readonly puedeCalificar = computed(() => {
+    const curso = this.curso();
+    return (this.esProfesor() || this.esAdmin()) && !!curso && curso.activo && curso.estado !== 'proximo';
+  });
 
   // Resumen del curso
   readonly aprobados = computed(() => this.filas().filter((f) => f.condicion === 'aprobado').length);

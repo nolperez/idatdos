@@ -838,3 +838,20 @@ mat-card-actions[align='end'] {
     color: var(--app-texto-suave);
   }
 }
+
+// Opciones del buscador de docentes (el panel del autocompletado se dibuja fuera del componente)
+.opciones-docente .opcion-docente .mdc-list-item__primary-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  padding: 4px 0;
+
+  .opcion-nombre {
+    font-weight: 600;
+  }
+
+  .opcion-detalle {
+    color: var(--app-texto-suave);
+    font-size: 12px;
+  }
+}

@@ -48,7 +48,8 @@ public class AlumnoService {
                         c.getEstadoProgramacion().getValor(), m.getSeccion().getNombreSeccion(), m.getSeccion().getPeriodoAcademico(),
                         m.getSeccion().getNumeroCiclo(), m.getTipo().name(),
                         cursoService.docenteActivo(c).map(d -> d.getUsuario().getNombreCompleto()).orElse(null),
-                        calificacion(r.parcial()), calificacion(r.notaFinal()), r.promedio(), r.condicion()));
+                        calificacion(r.parcial()), calificacion(r.notaFinal()),
+                        ponderacion(r.parcial()), ponderacion(r.notaFinal()), r.promedio(), r.condicion()));
             }
         }
         lista.sort(Comparator.comparing(MiCursoResponse::periodo).reversed().thenComparing(MiCursoResponse::codigo));
@@ -86,5 +87,9 @@ public class AlumnoService {
 
     private java.math.BigDecimal calificacion(NotaCurso nota) {
         return nota == null ? null : nota.getCalificacion();
+    }
+
+    private java.math.BigDecimal ponderacion(NotaCurso nota) {
+        return nota == null ? null : nota.getPonderacion();
     }
 }

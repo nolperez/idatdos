@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
@@ -25,6 +26,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { EstadoCursoPipe } from './pipes/estado-curso.pipe';
 import { CondicionPipe } from './pipes/condicion.pipe';
+import { NotaEnteraPipe } from './pipes/nota-entera.pipe';
 import { ProximoInicioDirective } from './directives/proximo-inicio.directive';
 import { TieneRolDirective } from './directives/tiene-rol.directive';
 import { ConfirmDialogComponent } from './components/confirm-dialog/confirm-dialog.component';
@@ -34,14 +36,14 @@ import { TarjetaEstadisticaComponent } from './components/tarjeta-estadistica/ta
 
 const MATERIAL = [
   MatButtonModule, MatCardModule, MatChipsModule, MatDialogModule, MatDividerModule,
-  MatFormFieldModule, MatIconModule, MatInputModule, MatListModule, MatMenuModule, MatPaginatorModule,
+  MatAutocompleteModule, MatFormFieldModule, MatIconModule, MatInputModule, MatListModule, MatMenuModule, MatPaginatorModule,
   MatProgressBarModule, MatProgressSpinnerModule, MatSelectModule, MatSidenavModule,
   MatSlideToggleModule, MatSnackBarModule, MatSortModule, MatTableModule, MatToolbarModule,
   MatTooltipModule
 ];
 
 const PROPIOS = [
-  EstadoCursoPipe, CondicionPipe, ProximoInicioDirective, TieneRolDirective,
+  EstadoCursoPipe, CondicionPipe, NotaEnteraPipe, ProximoInicioDirective, TieneRolDirective,
   ConfirmDialogComponent, AvatarComponent, EstadoVacioComponent, TarjetaEstadisticaComponent
 ];
 

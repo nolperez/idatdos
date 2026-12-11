@@ -93,18 +93,23 @@ public class NotaService {
         nota.setEstado(false);
     }
 
-    // El admin consulta cualquier curso; el docente solo los que tiene asignados y,
-    // para registrar notas, el curso debe haber iniciado
+    // El admin consulta y califica cualquier curso; el docente solo los que tiene asignados.
+    // Para registrar notas el curso debe estar activo y haber iniciado
     private void validarAcceso(Curso curso, boolean escritura) {
         UsuarioAutenticado actual = UsuarioAutenticado.actual();
-        if (actual.es(TipoRol.ADMIN) && !escritura) {
+        boolean esAdmin = actual.es(TipoRol.ADMIN);
+        if (esAdmin && !escritura) {
             return;
         }
         boolean esSuDocente = actual.es(TipoRol.PROFESOR) && cursoService.docenteActivo(curso)
                 .map(d -> d.getUsuario().getIdUsuario().equals(actual.id()))
                 .orElse(false);
-        if (!esSuDocente || !curso.isEstado()) {
+        if (!esAdmin && !esSuDocente) {
             throw new AccessDeniedException("El usuario no es el docente asignado a este curso");
+        }
+        if (!curso.isEstado()) {
+            throw esAdmin ? ApiException.solicitudInvalida("Reactive el curso antes de registrar notas")
+                    : new AccessDeniedException("El usuario no es el docente asignado a este curso");
         }
         if (escritura && curso.getEstadoProgramacion() == EstadoCurso.PROXIMO) {
             throw ApiException.solicitudInvalida("No se pueden registrar notas antes de que el curso inicie");

@@ -220,3 +220,56 @@
     margin: 0;
   }
 }
+
+// Detalle de notas del alumno (decimales y ponderación)
+.detalle-notas {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  th,
+  td {
+    padding: 6px 8px;
+    text-align: right;
+    border-bottom: 1px solid var(--app-borde);
+  }
+
+  th:first-child,
+  td:first-child {
+    text-align: left;
+  }
+
+  th {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--app-texto-suave);
+  }
+
+  tfoot td {
+    font-weight: 600;
+    border-bottom: none;
+  }
+
+  .redondeo td {
+    background: var(--fondo-azul);
+  }
+}
+
+.nota-ayuda {
+  margin: 6px 0 0;
+  font-size: 12px;
+}
+
+// Acciones de la tarjeta de notas: los botones no parten su texto en dos líneas
+.tarjeta-nota mat-card-actions {
+  flex-wrap: wrap;
+  gap: 4px;
+
+  .mat-mdc-button {
+    white-space: nowrap;
+    padding: 0 8px;
+  }
+}

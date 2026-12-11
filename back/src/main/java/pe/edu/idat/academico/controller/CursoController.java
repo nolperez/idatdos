@@ -77,9 +77,9 @@ public class CursoController {
         return notaService.listarPorCurso(id);
     }
 
-    /** Registrar una nota (Parcial o Final): solo el docente asignado. */
+    /** Registrar una nota (Parcial o Final): admin o el docente asignado. */
     @PostMapping("/{id}/notas")
-    @PreAuthorize("hasRole('PROFESOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROFESOR')")
     @ResponseStatus(HttpStatus.CREATED)
     public NotaResponse registrarNota(@PathVariable Integer id, @Valid @RequestBody NotaRequest datos) {
         return notaService.crear(id, datos);

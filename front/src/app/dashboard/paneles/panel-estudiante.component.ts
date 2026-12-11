@@ -2,7 +2,16 @@ import { Component, OnInit, computed, signal } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { SharedModule } from '../../shared/shared.module';
 import { AvanceDto, MiCursoDto, TIPO_MATRICULA_ETIQUETAS } from '../../core/models/academico.model';
+import { PONDERACION_FINAL, PONDERACION_PARCIAL } from '../../core/utils/promedio.util';
 import { PanelesService } from '../services/paneles.service';
+
+// Fila del detalle de notas: nota con decimales, su peso y lo que aporta al promedio
+interface FilaDetalle {
+  evaluacion: string;
+  nota: number | null;
+  ponderacion: number;
+  aporte: number | null;
+}
 
 interface GrupoPeriodo {
   periodo: string;
@@ -40,7 +49,37 @@ export class PanelEstudianteComponent implements OnInit {
     return promedios.length ? (promedios.reduce((a, b) => a + Number(b), 0) / promedios.length).toFixed(1) : '—';
   });
 
+  // Tarjetas con el detalle de notas abierto
+  private readonly abiertos = signal<ReadonlySet<number>>(new Set());
+
   constructor(private readonly paneles: PanelesService) {}
+
+  estaAbierto(cursoId: number): boolean {
+    return this.abiertos().has(cursoId);
+  }
+
+  alternarDetalle(cursoId: number): void {
+    this.abiertos.update((actual) => {
+      const nuevo = new Set(actual);
+      if (!nuevo.delete(cursoId)) {
+        nuevo.add(cursoId);
+      }
+      return nuevo;
+    });
+  }
+
+  detalle(m: MiCursoDto): FilaDetalle[] {
+    return [
+      this.fila('Parcial', m.notaParcial, m.ponderacionParcial ?? PONDERACION_PARCIAL),
+      this.fila('Final', m.notaFinal, m.ponderacionFinal ?? PONDERACION_FINAL)
+    ];
+  }
+
+  private fila(evaluacion: string, nota: number | null, ponderacion: number): FilaDetalle {
+    const valor = nota === null ? null : Number(nota);
+    const peso = Number(ponderacion);
+    return { evaluacion, nota: valor, ponderacion: peso, aporte: valor === null ? null : (valor * peso) / 100 };
+  }
 
   ngOnInit(): void {
     forkJoin({ cursos: this.paneles.misCursos(), avance: this.paneles.miAvance() }).subscribe({

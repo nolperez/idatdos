@@ -72,13 +72,27 @@
 
             <mat-form-field appearance="outline">
               <mat-label>Docente a cargo</mat-label>
-              <mat-select formControlName="docenteId">
-                <mat-option [value]="null">Por asignar</mat-option>
-                @for (d of docentes(); track d.id) {
-                  <mat-option [value]="d.id">{{ d.nombre }}{{ d.detalle ? ' · ' + d.detalle : '' }}</mat-option>
+              <mat-icon matPrefix>person_search</mat-icon>
+              <input matInput [formControl]="busquedaDocente" [matAutocomplete]="autoDocente"
+                     placeholder="Escriba nombre, especialidad o email" (blur)="alSalirDelBuscador()" />
+              @if (formulario.controls.docenteId.value !== null) {
+                <button mat-icon-button matSuffix type="button" (click)="limpiarDocente()" aria-label="Quitar docente" matTooltip="Dejar por asignar">
+                  <mat-icon>close</mat-icon>
+                </button>
+              }
+              <mat-autocomplete #autoDocente="matAutocomplete" [displayWith]="mostrarDocente"
+                                (optionSelected)="elegirDocente($event)" class="opciones-docente">
+                <mat-option [value]="null"><em>Por asignar</em></mat-option>
+                @for (d of docentesFiltrados(); track d.id) {
+                  <mat-option [value]="d" class="opcion-docente">
+                    <span class="opcion-nombre">{{ d.nombre }}</span>
+                    @if (d.detalle) { <small class="opcion-detalle">{{ d.detalle }}</small> }
+                  </mat-option>
+                } @empty {
+                  <mat-option disabled>Ningún docente coincide con la búsqueda</mat-option>
                 }
-              </mat-select>
-              <mat-hint>Al cambiarlo, la asignación anterior queda en el historial</mat-hint>
+              </mat-autocomplete>
+              <mat-hint>{{ formulario.controls.docenteId.value === null ? 'Sin docente: queda por asignar' : 'Al cambiarlo, la asignación anterior queda en el historial' }}</mat-hint>
             </mat-form-field>
           </div>
         </div>

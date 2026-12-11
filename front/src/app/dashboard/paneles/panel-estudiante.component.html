@@ -64,24 +64,62 @@
                   <span class="chip-rol" [class]="'tipo-' + m.tipoMatricula">{{ tipos[m.tipoMatricula] }}</span>
                 }
               </div>
+              <!-- Vista resumida: notas enteras, como en el acta -->
               <div class="notas">
                 <div>
                   <small>Parcial</small>
-                  <span class="nota-grande">{{ m.notaParcial ?? '—' }}</span>
+                  <span class="nota-grande">{{ m.notaParcial | notaEntera }}</span>
                 </div>
                 <div>
                   <small>Final</small>
-                  <span class="nota-grande">{{ m.notaFinal ?? '—' }}</span>
+                  <span class="nota-grande">{{ m.notaFinal | notaEntera }}</span>
                 </div>
                 <div class="destacado">
                   <small>Promedio</small>
-                  <span class="nota-grande" [class]="m.condicion">{{ m.promedio ?? '—' }}</span>
+                  <span class="nota-grande" [class]="m.condicion">{{ m.promedio | notaEntera }}</span>
                 </div>
               </div>
+
+              <!-- Detalle: notas con decimales, ponderación y aporte al promedio -->
+              @if (estaAbierto(m.cursoId)) {
+                <table class="detalle-notas" [attr.id]="'detalle-' + m.cursoId">
+                  <thead>
+                    <tr><th>Evaluación</th><th>Nota</th><th>Peso</th><th>Aporte</th></tr>
+                  </thead>
+                  <tbody>
+                    @for (f of detalle(m); track f.evaluacion) {
+                      <tr>
+                        <td>{{ f.evaluacion }}</td>
+                        <td>{{ f.nota !== null ? (f.nota | number: '1.2-2') : 'Sin nota' }}</td>
+                        <td>{{ f.ponderacion | number: '1.0-2' }} %</td>
+                        <td>{{ f.aporte !== null ? (f.aporte | number: '1.2-2') : '—' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td colspan="3">Promedio ponderado</td>
+                      <td>{{ m.promedio !== null ? (m.promedio | number: '1.1-1') : 'Pendiente' }}</td>
+                    </tr>
+                    @if (m.promedio !== null) {
+                      <tr class="redondeo">
+                        <td colspan="3">Nota final (redondeada)</td>
+                        <td><strong>{{ m.promedio | notaEntera }}</strong></td>
+                      </tr>
+                    }
+                  </tfoot>
+                </table>
+                <p class="nota-ayuda texto-suave">Se aprueba con 10.5 o más, que se redondea a 11.</p>
+              }
             </mat-card-content>
             <mat-card-actions>
               <span class="chip-estado" [class]="'condicion-' + m.condicion">{{ m.condicion | condicion }}</span>
               <span class="espacio"></span>
+              <button mat-button type="button" (click)="alternarDetalle(m.cursoId)"
+                      [attr.aria-expanded]="estaAbierto(m.cursoId)" [attr.aria-controls]="'detalle-' + m.cursoId">
+                <mat-icon>{{ estaAbierto(m.cursoId) ? 'expand_less' : 'expand_more' }}</mat-icon>
+                {{ estaAbierto(m.cursoId) ? 'Ocultar detalle' : 'Ver detalle' }}
+              </button>
               <a mat-button [routerLink]="['/cursos', m.cursoId]">Ver curso</a>
             </mat-card-actions>
           </mat-card>

@@ -32,12 +32,15 @@
     @if (esAdmin()) {
       <div class="aviso aviso-info">
         <mat-icon>info</mat-icon>
-        Las notas las registra el docente asignado. Para matricular o retirar alumnos, use la sección.
+        Como administrador puede registrar o corregir notas igual que el docente. Para matricular o retirar alumnos, use la sección.
         <a mat-button [routerLink]="['/secciones', curso.seccionId]">Ir a la sección</a>
       </div>
     }
-    @if (esProfesor() && !puedeCalificar()) {
+    @if (!puedeCalificar() && curso.estado === 'proximo') {
       <div class="aviso aviso-alerta"><mat-icon>schedule</mat-icon> Podrá registrar notas cuando el curso inicie.</div>
+    }
+    @if (esAdmin() && !curso.activo) {
+      <div class="aviso aviso-error"><mat-icon>block</mat-icon> El curso está desactivado: reactívelo para registrar notas.</div>
     }
 
     <mat-card>

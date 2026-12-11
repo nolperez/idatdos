@@ -16,6 +16,8 @@ public record MiCursoResponse(
         String profesorNombre,
         BigDecimal notaParcial,
         BigDecimal notaFinal,
+        BigDecimal ponderacionParcial,
+        BigDecimal ponderacionFinal,
         BigDecimal promedio,
         String condicion) {
 }

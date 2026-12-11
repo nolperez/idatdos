@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, ValidationErrors, Validators } from '@angular/forms';
+import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -13,6 +14,11 @@ import { SeccionesService } from '../../secciones/services/secciones.service';
 import { CursosService } from '../services/cursos.service';
 
 // La fecha de fin no puede ser anterior a la de inicio
+// Minúsculas y sin tildes, para que "jose" encuentre a "José"
+function normalizar(texto: string): string {
+  return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
 function rangoFechasValido(grupo: AbstractControl): ValidationErrors | null {
   const inicio = grupo.get('fechaInicio')?.value as string;
   const fin = grupo.get('fechaFin')?.value as string;
@@ -45,6 +51,26 @@ export class CursoFormComponent implements OnInit, ConCambiosPendientes {
 
   readonly secciones = signal<SeccionDto[]>([]);
   readonly docentes = signal<OpcionDto[]>([]);
+
+  // Buscador del docente: no forma parte del payload; al elegir una opción se copia su id a docenteId
+  readonly busquedaDocente = new FormControl<string | OpcionDto | null>('');
+  private readonly textoDocente = toSignal(this.busquedaDocente.valueChanges, { initialValue: '' as string | OpcionDto | null });
+
+  // Cada palabra escrita debe aparecer en el nombre, la especialidad o el email; primero los que empiezan igual
+  readonly docentesFiltrados = computed(() => {
+    const valor = this.textoDocente();
+    const consulta = typeof valor === 'string' ? normalizar(valor) : '';
+    if (!consulta) {
+      return this.docentes();
+    }
+    const palabras = consulta.split(/\s+/);
+    return this.docentes()
+      .filter((d) => {
+        const texto = normalizar(`${d.nombre} ${d.detalle ?? ''}`);
+        return palabras.every((p) => texto.includes(p));
+      })
+      .sort((a, b) => Number(normalizar(b.nombre).startsWith(consulta)) - Number(normalizar(a.nombre).startsWith(consulta)));
+  });
   readonly idCurso = signal<number | null>(null);
   readonly guardando = signal(false);
   readonly error = signal<string | null>(null);
@@ -79,7 +105,10 @@ export class CursoFormComponent implements OnInit, ConCambiosPendientes {
   }
 
   ngOnInit(): void {
-    this.catalogo.docentes().subscribe((lista) => this.docentes.set(lista));
+    this.catalogo.docentes().subscribe((lista) => {
+      this.docentes.set(lista);
+      this.mostrarDocenteElegido();
+    });
     this.seccionesService.listar().subscribe((lista) => {
       this.secciones.set(lista.filter((s) => s.activo));
       // Desde el detalle de una sección se llega con ?seccionId=
@@ -96,10 +125,50 @@ export class CursoFormComponent implements OnInit, ConCambiosPendientes {
       const idNumerico = Number(id);
       this.idCurso.set(idNumerico);
       this.cursosService.obtener(idNumerico).subscribe({
-        next: (curso) => this.formulario.patchValue({ ...curso, descripcion: curso.descripcion ?? '' }),
+        next: (curso) => {
+          this.formulario.patchValue({ ...curso, descripcion: curso.descripcion ?? '' });
+          this.mostrarDocenteElegido();
+        },
         error: (err: unknown) => this.error.set(obtenerMensajeError(err, 'No se pudo cargar el curso'))
       });
     }
+  }
+
+  mostrarDocente = (valor: string | OpcionDto | null): string =>
+    typeof valor === 'string' ? valor : valor?.nombre ?? '';
+
+  elegirDocente(evento: MatAutocompleteSelectedEvent): void {
+    const docente = evento.option.value as OpcionDto | null;
+    const control = this.formulario.controls.docenteId;
+    if (control.value !== (docente?.id ?? null)) {
+      control.setValue(docente?.id ?? null);
+      control.markAsDirty();
+    }
+    this.busquedaDocente.setValue(docente);
+  }
+
+  limpiarDocente(): void {
+    this.busquedaDocente.setValue('');
+    if (this.formulario.controls.docenteId.value !== null) {
+      this.formulario.controls.docenteId.setValue(null);
+      this.formulario.controls.docenteId.markAsDirty();
+    }
+  }
+
+  // Si se sale del campo con un texto que no es una opción, se vuelve a mostrar el docente elegido
+  alSalirDelBuscador(): void {
+    if (typeof this.busquedaDocente.value === 'string') {
+      if (this.busquedaDocente.value.trim() === '') {
+        this.limpiarDocente();
+      } else {
+        this.mostrarDocenteElegido();
+      }
+    }
+  }
+
+  private mostrarDocenteElegido(): void {
+    const id = this.formulario.controls.docenteId.value;
+    this.busquedaDocente.setValue(this.docentes().find((d) => d.id === id) ?? '');
   }
 
   // Lo consulta cambiosPendientesGuard antes de salir de la página

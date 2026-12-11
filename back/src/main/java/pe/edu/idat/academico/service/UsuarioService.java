@@ -73,7 +73,9 @@ public class UsuarioService {
     @Transactional(readOnly = true)
     public List<OpcionResponse> docentesActivos() {
         return docentes.findByUsuarioEstadoTrueOrderByUsuarioApellido().stream()
-                .map(d -> new OpcionResponse(d.getIdDocente(), d.getUsuario().getNombreCompleto(), d.getEspecialidad(), null))
+                .map(d -> new OpcionResponse(d.getIdDocente(), d.getUsuario().getNombreCompleto(),
+                        // especialidad y email: el formulario de cursos busca también por estos datos
+                        (d.getEspecialidad() != null ? d.getEspecialidad() + " · " : "") + d.getUsuario().getEmail(), null))
                 .toList();
     }
 
