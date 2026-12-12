@@ -8,10 +8,11 @@ Proyecto de la evaluación final de **Desarrollo de Interfaces 3 — IDAT**.
 
   **Integrantes**
 
-  1. ______________________________
-  2. ______________________________
-  3. ______________________________
-  4. ______________________________
+1. Renzo Enmanuel Coaguila Palacios
+2. Nolberto Perez Sullcapuma
+3. Luis Antonio Asin Bocanegra
+4. Leydi Giudelia Vargas Torres
+
 
   **Repositorio:** _(pendiente)_
 
